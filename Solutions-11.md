@@ -20,11 +20,11 @@ eksctl version
 **Next I created the cluster itself:**
 
 ```bash
-eksctl create cluster --name=twn-exercise-11 --node-type=t3.micro --nodes=3 --nodegroup-name=twn-e11-nodes --region=eu-north-1 --kubeconfig=./kubeconfig.twn-e11.yaml
+eksctl create cluster --name=twn-exercise-11 --node-type=t3.small --nodes=3 --nodegroup-name=twn-e11-nodes --region=eu-north-1 --kubeconfig=./kubeconfig.twn-e11.yaml
 export KUBECONFIG=/home/imre/kubeconfig.twn-e11.yaml
-kubectl get node
-
 eksctl create fargateprofile --name twn-e11-fargate --namespace twn-e11 --cluster twn-exercise-11
+
+kubectl get node
 eksctl get fargateprofile --cluster twn-exercise-11
 ```
 
@@ -39,8 +39,53 @@ eksctl get fargateprofile --cluster twn-exercise-11
 ```bash
 cd ~/Repositories/TWN-DevOps-Bootcamp-Exercises-11-EKS/kubernetes
 
-helm install mysql oci://registry-1.docker.io/bitnamicharts/mysql -n twn-exercise-11 --create-namespace -f mysql-helm-values.yaml
+helm install mysql oci://registry-1.docker.io/bitnamicharts/mysql -f mysql-helm-values.yaml
 
-helm -n twn-exercise-11 list
-kubectl -n twn-exercise-11 get all
+helm list
+kubectl get all
 ```
+
+**I deployed PhpMyAdmin:**
+
+```bash
+kubectl apply -f app-configmap.yaml
+kubectl apply -f phpmyadmin-deployment.yaml
+
+kubectl get all
+
+kubectl port-forward service/phpmyadmin-service 8081:8081
+```
+
+**The port-forwarded PhpMyAdmin page in browser:**
+
+![The port-forwarded PhpMyAdmin page in browser.](Exercise-2-The-PhpMyAdmin-in-Browser.jpg)
+
+## Exercise 3
+
+**At first I created a new namespace for the Fargate profile:**
+
+```bash
+kubectl create namespace twn-e11
+```
+
+**After that I needed to create a secret for pulling the app's image from my private repository:**
+
+```bash
+kubectl create secret docker-registry dockerhub-secret --docker-email=DOCKER_MAIL_ADDRESS --docker-username=bodnarimredocker --docker-password=DOCKER_PASSWORD --docker-server=https://index.docker.io/v1/ -n twn-e11
+```
+
+**Lastly I deployed the remaining parts of the application:**
+
+```bash
+kubectl apply -f app-configmap.yaml -n twn-e11
+kubectl apply -f app-secret.yaml -n twn-e11
+kubectl apply -f app-deployment.yaml -n twn-e11
+kubectl apply -f app-service.yaml -n twn-e11
+
+kubectl get all -n twn-e11
+kubectl get secret,configmap -n twn-e11
+```
+
+**All the deployed components:**
+
+![All the deployed components.](Exercise-3-The-Deployed-Parts.jpg)
