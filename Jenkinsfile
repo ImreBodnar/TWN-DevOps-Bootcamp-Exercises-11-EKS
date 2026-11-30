@@ -4,13 +4,14 @@ pipeline {
     agent any
 
     tools {
-        nodejs "my-nodejs"
+        gradle "my-gradle"
     }
 
     environment {
-        NEXUS_ADDRESS = "161.35.197.245:8082"
-        APP_NAME = "nodejs-app-for-aws"
+        REPO_NAME = "bodnarimredocker"
+        APP_NAME = "java-app-e11"
         MAIN_BRANCH_NAME = "main"
+        NEW_VERSION = "1.0"
     }
 
     stages {
@@ -22,6 +23,8 @@ pipeline {
             steps {
                 script {
                     echo "----- BUILDING DOCKER IMAGE -----"
+
+                    sh "docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION ."
                 }
             }
         }
@@ -34,6 +37,11 @@ pipeline {
             steps {
                 script {
                     echo "----- PUSHING DOCKER IMAGE TO DOCKERHUB -----"
+
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
+                        sh "echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin"
+                        sh "docker push $REPO_NAME/$APP_NAME:$NEW_VERSION"
+                    }
                 }
             }
         }
@@ -47,8 +55,8 @@ pipeline {
                 script {
                     echo "----- DEPLOYING TO AWS EKS -----"
 
-                    env.IMAGE_NAME = "${NEXUS_ADDRESS}/${APP_NAME}:${NEW_VERSION}"
-                    echo "FULL IMAGE NAME: ${IMAGE_NAME}"
+                    env.FULL_IMAGE_NAME = "${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
+                    echo "FULL IMAGE NAME: ${FULL_IMAGE_NAME}"
                 }
             }
         }
