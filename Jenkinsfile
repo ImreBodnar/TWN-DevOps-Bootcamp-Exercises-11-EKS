@@ -15,6 +15,20 @@ pipeline {
     }
 
     stages {
+        stage("BuildApp") {
+            when {
+                branch MAIN_BRANCH_NAME
+            }
+
+            steps {
+                script {
+                    echo "----- BUILDING APPLICATION -----"
+
+                    sh "gradle clean build"
+                }
+            }
+        }
+
         stage("BuildImage") {
              when {
                 branch MAIN_BRANCH_NAME
