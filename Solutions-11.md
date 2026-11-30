@@ -89,3 +89,7 @@ kubectl get secret,configmap -n twn-e11
 **All the deployed components:**
 
 ![All the deployed components.](Exercise-3-The-Deployed-Parts.jpg)
+
+## Exercise 4
+
+**At first I copied all the files needed for the application (including the Dockerfile and Jenkinsfile) from the previous chapter to create a full CI/CD pipeline.**
