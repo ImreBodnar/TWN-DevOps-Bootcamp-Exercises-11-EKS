@@ -43,7 +43,7 @@ pipeline {
                 script {
                     echo "----- BUILDING DOCKER IMAGE -----"
 
-                    sh "docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION ."
+                    sh 'docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION .'
                 }
             }
         }
@@ -58,8 +58,8 @@ pipeline {
                     echo "----- PUSHING DOCKER IMAGE TO DOCKERHUB -----"
 
                     withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
-                        sh "echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin"
-                        sh "docker push $REPO_NAME/$APP_NAME:$NEW_VERSION"
+                        sh 'echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin'
+                        sh 'docker push $REPO_NAME/$APP_NAME:$NEW_VERSION'
                     }
                 }
             }
@@ -81,7 +81,7 @@ pipeline {
                     env.FULL_IMAGE_NAME = "${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
                     echo "FULL IMAGE NAME: ${FULL_IMAGE_NAME}"
 
-                    sh "aws eks update-kubeconfig --region ${CLUSTER_REGION} --name ${CLUSTER_NAME}"
+                    sh 'aws eks update-kubeconfig --region $CLUSTER_REGION --name $CLUSTER_NAME'
 
                     sh "kubectl apply -f kubernetes/app-configmap.yaml -n twn-e11"
                     sh "kubectl apply -f kubernetes/app-secret.yaml -n twn-e11"
