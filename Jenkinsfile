@@ -8,15 +8,13 @@ pipeline {
     }
 
     environment {
-        REPO_NAME = "bodnarimredocker"
         MAIN_BRANCH_NAME = "main"
+        REPO_NAME = "bodnarimredocker"
         APP_NAME = "java-app-e11"
         NEW_VERSION = "1.0"
 
         AWS_ACCESS_KEY_ID = credentials("aws_access_key")
         AWS_SECRET_ACCESS_KEY = credentials("aws_secret_access_key")
-        CLUSTER_NAME = "twn-exercise-11"
-        CLUSTER_REGION = "eu-north-1"
     }
 
     stages {
@@ -27,7 +25,7 @@ pipeline {
 
             steps {
                 script {
-                    echo "----- BUILDING APPLICATION -----"
+                    echo "----- BUILDING APP -----"
 
                     sh "gradle clean build"
                 }
@@ -67,6 +65,9 @@ pipeline {
 
         stage("DeployToAwsEks") {
             environment {
+                CLUSTER_NAME = "twn-exercise-11"
+                CLUSTER_REGION = "eu-north-1"
+                APP_NAMESPACE = "twn-e11"
                 KUBECONFIG = "${WORKSPACE}/.kube/config"
             }
             
@@ -78,15 +79,14 @@ pipeline {
                 script {
                     echo "----- DEPLOYING APP TO AWS/EKS -----"
 
-                    env.FULL_IMAGE_NAME = "${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
-                    echo "FULL IMAGE NAME: ${FULL_IMAGE_NAME}"
+                    echo 'FULL IMAGE NAME: $REPO_NAME/$APP_NAME:$NEW_VERSION'
 
                     sh 'aws eks update-kubeconfig --region $CLUSTER_REGION --name $CLUSTER_NAME'
 
-                    sh "kubectl apply -f kubernetes/app-configmap.yaml -n twn-e11"
-                    sh "kubectl apply -f kubernetes/app-secret.yaml -n twn-e11"
-                    sh "kubectl apply -f kubernetes/app-deployment.yaml -n twn-e11"
-                    sh "kubectl apply -f kubernetes/app-service.yaml -n twn-e11"
+                    sh 'kubectl apply -f kubernetes/app-configmap.yaml -n $APP_NAMESPACE'
+                    sh 'kubectl apply -f kubernetes/app-secret.yaml -n $APP_NAMESPACE'
+                    sh 'kubectl apply -f kubernetes/app-deployment.yaml -n $APP_NAMESPACE'
+                    sh 'kubectl apply -f kubernetes/app-service.yaml -n $APP_NAMESPACE'
                 }
             }
         }
