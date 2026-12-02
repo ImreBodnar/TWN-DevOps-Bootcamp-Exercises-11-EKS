@@ -83,10 +83,10 @@ pipeline {
 
                     sh "aws eks update-kubeconfig --region ${CLUSTER_REGION} --name ${CLUSTER_NAME}"
 
-                    sh "kubectl apply -f kubernetes/app-configmap.yaml"
-                    sh "kubectl apply -f kubernetes/app-secret.yaml"
-                    sh "kubectl apply -f kubernetes/app-deployment.yaml"
-                    sh "kubectl apply -f kubernetes/app-service.yaml"
+                    sh "kubectl apply -f kubernetes/app-configmap.yaml -n twn-e11"
+                    sh "kubectl apply -f kubernetes/app-secret.yaml -n twn-e11"
+                    sh "kubectl apply -f kubernetes/app-deployment.yaml -n twn-e11"
+                    sh "kubectl apply -f kubernetes/app-service.yaml -n twn-e11"
                 }
             }
         }
