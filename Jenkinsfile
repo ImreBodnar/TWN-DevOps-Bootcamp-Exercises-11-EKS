@@ -9,9 +9,14 @@ pipeline {
 
     environment {
         REPO_NAME = "bodnarimredocker"
-        APP_NAME = "java-app-e11"
         MAIN_BRANCH_NAME = "main"
+        APP_NAME = "java-app-e11"
         NEW_VERSION = "1.0"
+
+        AWS_ACCESS_KEY_ID = credentials("aws_access_key")
+        AWS_SECRET_ACCESS_KEY = credentials("aws_secret_access_key")
+        CLUSTER_NAME = "twn-exercise-11"
+        CLUSTER_REGION = "eu-north-1"
     }
 
     stages {
@@ -38,7 +43,7 @@ pipeline {
                 script {
                     echo "----- BUILDING DOCKER IMAGE -----"
 
-                    sh "docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION ."
+                    //sh "docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION ."
                 }
             }
         }
@@ -52,25 +57,32 @@ pipeline {
                 script {
                     echo "----- PUSHING DOCKER IMAGE TO DOCKERHUB -----"
 
-                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
-                        sh "echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin"
-                        sh "docker push $REPO_NAME/$APP_NAME:$NEW_VERSION"
-                    }
+                    // withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
+                    //     sh "echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin"
+                    //     sh "docker push $REPO_NAME/$APP_NAME:$NEW_VERSION"
+                    // }
                 }
             }
         }
 
-        stage("DeployToK8s") {
+        stage("DeployToAwsEks") {
              when {
                 branch MAIN_BRANCH_NAME
             }
 
             steps {
                 script {
-                    echo "----- DEPLOYING TO AWS EKS -----"
+                    echo "----- DEPLOYING APP TO AWS/EKS -----"
 
                     env.FULL_IMAGE_NAME = "${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
                     echo "FULL IMAGE NAME: ${FULL_IMAGE_NAME}"
+
+                    sh "aws eks update-kubeconfig --region ${CLUSTER_REGION} --name ${CLUSTER_NAME}"
+
+                    //sh "kubectl apply -f kubernetes/app-configmap.yaml"
+                    //sh "kubectl apply -f kubernetes/app-secret.yaml"
+                    //sh "kubectl apply -f kubernetes/app-deployment.yaml"
+                    //sh "kubectl apply -f kubernetes/app-service.yaml"
                 }
             }
         }
