@@ -79,7 +79,7 @@ pipeline {
                 script {
                     echo "----- DEPLOYING APP TO AWS/EKS -----"
 
-                    echo 'FULL IMAGE NAME: $REPO_NAME/$APP_NAME:$NEW_VERSION'
+                    echo "FULL IMAGE NAME: ${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
 
                     sh 'aws eks update-kubeconfig --region $CLUSTER_REGION --name $CLUSTER_NAME'
 

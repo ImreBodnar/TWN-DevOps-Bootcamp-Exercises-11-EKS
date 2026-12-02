@@ -20,7 +20,7 @@ spec:
         - name: dockerhub-secret
       containers:
         - name: twn-exercise10-app
-          image: bodnarimredocker/twn-exercise10-app:1.0
+          image: bodnarimredocker/java-app-e11:1.0
           ports:
             - containerPort: 8080
           env:
