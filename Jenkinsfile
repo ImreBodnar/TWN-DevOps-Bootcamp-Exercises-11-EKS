@@ -85,8 +85,8 @@ pipeline {
 
                     sh "kubectl apply -f kubernetes/app-configmap.yaml"
                     sh "kubectl apply -f kubernetes/app-secret.yaml"
-                    //sh "kubectl apply -f kubernetes/app-deployment.yaml"
-                    //sh "kubectl apply -f kubernetes/app-service.yaml"
+                    sh "kubectl apply -f kubernetes/app-deployment.yaml"
+                    sh "kubectl apply -f kubernetes/app-service.yaml"
                 }
             }
         }
