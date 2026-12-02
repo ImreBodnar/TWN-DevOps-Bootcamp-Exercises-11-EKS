@@ -35,7 +35,7 @@ pipeline {
         }
 
         stage("BuildImage") {
-             when {
+            when {
                 branch MAIN_BRANCH_NAME
             }
 
@@ -49,7 +49,7 @@ pipeline {
         }
 
         stage("PushImageToRegistry") {
-             when {
+            when {
                 branch MAIN_BRANCH_NAME
             }
 
@@ -66,7 +66,11 @@ pipeline {
         }
 
         stage("DeployToAwsEks") {
-             when {
+            environment {
+                KUBECONFIG = "${WORKSPACE}/.kube/config"
+            }
+            
+            when {
                 branch MAIN_BRANCH_NAME
             }
 
