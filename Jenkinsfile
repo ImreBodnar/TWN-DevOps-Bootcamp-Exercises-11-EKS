@@ -43,7 +43,7 @@ pipeline {
                 script {
                     echo "----- BUILDING DOCKER IMAGE -----"
 
-                    //sh "docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION ."
+                    sh "docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION ."
                 }
             }
         }
@@ -57,10 +57,10 @@ pipeline {
                 script {
                     echo "----- PUSHING DOCKER IMAGE TO DOCKERHUB -----"
 
-                    // withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
-                    //     sh "echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin"
-                    //     sh "docker push $REPO_NAME/$APP_NAME:$NEW_VERSION"
-                    // }
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
+                        sh "echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin"
+                        sh "docker push $REPO_NAME/$APP_NAME:$NEW_VERSION"
+                    }
                 }
             }
         }
