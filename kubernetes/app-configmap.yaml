@@ -5,5 +5,5 @@ metadata:
   name: app-db-config
 
 data:
-  DB_SERVER: mysql-primary
+  DB_SERVER: mysql-primary.default.svc.cluster.local
   DB_NAME: java-app-db
