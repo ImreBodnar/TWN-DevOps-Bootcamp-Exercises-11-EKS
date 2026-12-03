@@ -92,4 +92,144 @@ kubectl get secret,configmap -n twn-e11
 
 ## Exercise 4
 
-**At first I copied all the files needed for the application (including the Dockerfile and Jenkinsfile) from the previous chapter to create a full CI/CD pipeline.**
+**At first I copied all the files needed for the application (including the Dockerfile) from the previous chapter to create a full CI/CD pipeline.**
+
+**I had to install OpenJDK 17 first.**
+
+```bash
+# Connect to my Jenkins server by SSH.
+ssh -i ./.ssh/digital_ocean_key root@167.172.184.106
+
+# Enter the Jenkins container.
+docker ps
+docker exec -u 0 -it 200ffefdca0a bash
+
+# Install OpenJDK-17.
+apt-get update && apt-get install -y wget gpg apt-transport-https
+wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor -o /usr/share/keyrings/adoptium.gpg
+echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release; echo $VERSION_CODENAME) main" > /etc/apt/sources.list.d/adoptium.list
+apt-get update && apt-get install -y temurin-17-jdk
+
+# Install AWS CLI.
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+unzip -q /tmp/awscliv2.zip -d /tmp
+/tmp/aws/install
+
+# Verify installation.
+aws --version
+```
+
+> Because I used my Jenkins server which I set up during the bootcamp, KubeCTL is already installed on it.
+
+**Here is the entire Jenkinsfile:**
+
+```groovy
+#!/usr/bin/env groovy
+
+pipeline {
+    agent any
+
+    tools {
+        gradle "my-gradle"
+    }
+
+    environment {
+        MAIN_BRANCH_NAME = "main"
+        REPO_NAME = "bodnarimredocker"
+        APP_NAME = "java-app-e11"
+        NEW_VERSION = "1.0"
+
+        AWS_ACCESS_KEY_ID = credentials("aws_access_key")
+        AWS_SECRET_ACCESS_KEY = credentials("aws_secret_access_key")
+    }
+
+    stages {
+        stage("BuildApp") {
+            when {
+                branch MAIN_BRANCH_NAME
+            }
+
+            steps {
+                script {
+                    echo "----- BUILDING APP -----"
+
+                    sh "gradle clean build"
+                }
+            }
+        }
+
+        stage("BuildImage") {
+            when {
+                branch MAIN_BRANCH_NAME
+            }
+
+            steps {
+                script {
+                    echo "----- BUILDING DOCKER IMAGE -----"
+
+                    sh 'docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION .'
+                }
+            }
+        }
+
+        stage("PushImageToRegistry") {
+            when {
+                branch MAIN_BRANCH_NAME
+            }
+
+            steps {
+                script {
+                    echo "----- PUSHING DOCKER IMAGE TO DOCKERHUB -----"
+
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
+                        sh 'echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin'
+                        sh 'docker push $REPO_NAME/$APP_NAME:$NEW_VERSION'
+                    }
+                }
+            }
+        }
+
+        stage("DeployToAwsEks") {
+            environment {
+                CLUSTER_NAME = "twn-exercise-11"
+                CLUSTER_REGION = "eu-north-1"
+                APP_NAMESPACE = "twn-e11"
+                KUBECONFIG = "${WORKSPACE}/.kube/config"
+            }
+            
+            when {
+                branch MAIN_BRANCH_NAME
+            }
+
+            steps {
+                script {
+                    echo "----- DEPLOYING APP TO AWS/EKS -----"
+
+                    echo "FULL IMAGE NAME: ${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
+
+                    sh 'aws eks update-kubeconfig --region $CLUSTER_REGION --name $CLUSTER_NAME'
+
+                    sh 'kubectl apply -f kubernetes/app-configmap.yaml -n $APP_NAMESPACE'
+                    sh 'kubectl apply -f kubernetes/app-secret.yaml -n $APP_NAMESPACE'
+                    sh 'kubectl apply -f kubernetes/app-deployment.yaml -n $APP_NAMESPACE'
+                    sh 'kubectl apply -f kubernetes/app-service.yaml -n $APP_NAMESPACE'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo "END OF PIPELINE EXECUTION."
+        }
+
+        success {
+            echo "THE PIPELINE FINISHED SUCCESSFULLY!"
+        }
+
+        failure {
+            echo "SOME ERRORS OCCURED!"
+        }
+    }
+}
+```
