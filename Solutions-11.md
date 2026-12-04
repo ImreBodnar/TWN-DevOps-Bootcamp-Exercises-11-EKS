@@ -104,19 +104,22 @@ ssh -i ./.ssh/digital_ocean_key root@167.172.184.106
 docker ps
 docker exec -u 0 -it 200ffefdca0a bash
 
-# Install OpenJDK-17.
+# Install OpenJDK-17 to build the app.
 apt-get update && apt-get install -y wget gpg apt-transport-https
 wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor -o /usr/share/keyrings/adoptium.gpg
 echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release; echo $VERSION_CODENAME) main" > /etc/apt/sources.list.d/adoptium.list
 apt-get update && apt-get install -y temurin-17-jdk
 
-# Install AWS CLI.
+# Install AWS CLI to connect AWS.
 curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
 unzip -q /tmp/awscliv2.zip -d /tmp
 /tmp/aws/install
 
 # Verify installation.
 aws --version
+
+# Install gettext-base, which contains envsubst to replace environment variables k8s manifest files.
+apt-get install -y gettext-base
 ```
 
 > Because I used my Jenkins server which I set up during the bootcamp, KubeCTL is already installed on it.

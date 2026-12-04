@@ -86,7 +86,7 @@ pipeline {
 
                     sh 'kubectl apply -f kubernetes/app-configmap.yaml -n $APP_NAMESPACE'
                     sh 'kubectl apply -f kubernetes/app-secret.yaml -n $APP_NAMESPACE'
-                    sh 'kubectl apply -f kubernetes/app-deployment.yaml -n $APP_NAMESPACE'
+                    sh 'envsubst < kubernetes/app-deployment.yaml | kubectl -n $APP_NAMESPACE apply -f -'
                     sh 'kubectl apply -f kubernetes/app-service.yaml -n $APP_NAMESPACE'
                 }
             }
