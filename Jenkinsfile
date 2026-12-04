@@ -9,8 +9,8 @@ pipeline {
 
     environment {
         MAIN_BRANCH_NAME = "main"
-        REPO_NAME = "bodnarimredocker"
-        APP_NAME = "java-app-e11"
+        REPO_NAME = "756375699647.dkr.ecr.eu-north-1.amazonaws.com"
+        APP_NAME = "twn-e11-java-app"
         NEW_VERSION = "1.0"
         FULL_IMAGE_NAME = "${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
 
@@ -42,7 +42,7 @@ pipeline {
                 script {
                     echo "----- BUILDING DOCKER IMAGE -----"
 
-                    sh 'docker build -t $REPO_NAME/$APP_NAME:$NEW_VERSION .'
+                    sh 'docker build -t $FULL_IMAGE_NAME .'
                 }
             }
         }
@@ -54,11 +54,11 @@ pipeline {
 
             steps {
                 script {
-                    echo "----- PUSHING DOCKER IMAGE TO DOCKERHUB -----"
+                    echo "----- PUSHING DOCKER IMAGE TO AWS-ECR -----"
 
-                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repository', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PWD')]) {
-                        sh 'echo $DOCKER_PWD | docker login -u $DOCKER_USER --password-stdin'
-                        sh 'docker push $REPO_NAME/$APP_NAME:$NEW_VERSION'
+                    withCredentials([usernamePassword(credentialsId: 'aws-ecr-repository', usernameVariable: 'USER_VALUE', passwordVariable: 'PWD_VALUE')]) {
+                        sh 'echo $PWD_VALUE | docker login -u $USER_VALUE --password-stdin $REPO_NAME'
+                        sh 'docker push $FULL_IMAGE_NAME'
                     }
                 }
             }
