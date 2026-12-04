@@ -98,11 +98,11 @@ kubectl get secret,configmap -n twn-e11
 
 ```bash
 # Connect to my Jenkins server by SSH.
-ssh -i ./.ssh/digital_ocean_key root@167.172.184.106
+ssh -i ./.ssh/digital_ocean_key root@JENKINS_SERVER
 
 # Enter the Jenkins container.
 docker ps
-docker exec -u 0 -it 200ffefdca0a bash
+docker exec -u 0 -it CONTAINER_ID bash
 
 # Install OpenJDK-17 to build the app.
 apt-get update && apt-get install -y wget gpg apt-transport-https
@@ -141,6 +141,7 @@ pipeline {
         REPO_NAME = "bodnarimredocker"
         APP_NAME = "java-app-e11"
         NEW_VERSION = "1.0"
+        FULL_IMAGE_NAME = "${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
 
         AWS_ACCESS_KEY_ID = credentials("aws_access_key")
         AWS_SECRET_ACCESS_KEY = credentials("aws_secret_access_key")
@@ -208,13 +209,13 @@ pipeline {
                 script {
                     echo "----- DEPLOYING APP TO AWS/EKS -----"
 
-                    echo "FULL IMAGE NAME: ${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
+                    echo "FULL IMAGE NAME: ${FULL_IMAGE_NAME}"
 
                     sh 'aws eks update-kubeconfig --region $CLUSTER_REGION --name $CLUSTER_NAME'
 
                     sh 'kubectl apply -f kubernetes/app-configmap.yaml -n $APP_NAMESPACE'
                     sh 'kubectl apply -f kubernetes/app-secret.yaml -n $APP_NAMESPACE'
-                    sh 'kubectl apply -f kubernetes/app-deployment.yaml -n $APP_NAMESPACE'
+                    sh 'envsubst < kubernetes/app-deployment.yaml | kubectl -n $APP_NAMESPACE apply -f -'
                     sh 'kubectl apply -f kubernetes/app-service.yaml -n $APP_NAMESPACE'
                 }
             }
