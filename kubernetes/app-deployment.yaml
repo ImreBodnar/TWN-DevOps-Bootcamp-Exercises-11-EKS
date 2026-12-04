@@ -19,8 +19,8 @@ spec:
       imagePullSecrets:
         - name: dockerhub-secret
       containers:
-        - name: twn-exercise10-app
-          image: bodnarimredocker/java-app-e11:1.0
+        - name: twn-e11-app
+          image: $FULL_IMAGE_NAME
           ports:
             - containerPort: 8080
           env:

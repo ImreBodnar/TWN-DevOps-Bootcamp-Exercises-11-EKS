@@ -12,6 +12,7 @@ pipeline {
         REPO_NAME = "bodnarimredocker"
         APP_NAME = "java-app-e11"
         NEW_VERSION = "1.0"
+        FULL_IMAGE_NAME = "${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
 
         AWS_ACCESS_KEY_ID = credentials("aws_access_key")
         AWS_SECRET_ACCESS_KEY = credentials("aws_secret_access_key")
@@ -79,7 +80,7 @@ pipeline {
                 script {
                     echo "----- DEPLOYING APP TO AWS/EKS -----"
 
-                    echo "FULL IMAGE NAME: ${REPO_NAME}/${APP_NAME}:${NEW_VERSION}"
+                    echo "FULL IMAGE NAME: ${FULL_IMAGE_NAME}"
 
                     sh 'aws eks update-kubeconfig --region $CLUSTER_REGION --name $CLUSTER_NAME'
 
