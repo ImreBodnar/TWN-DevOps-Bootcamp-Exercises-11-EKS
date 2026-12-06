@@ -215,7 +215,7 @@ pipeline {
 
                     sh 'kubectl apply -f kubernetes/app-configmap.yaml -n $APP_NAMESPACE'
                     sh 'kubectl apply -f kubernetes/app-secret.yaml -n $APP_NAMESPACE'
-                    sh 'envsubst < kubernetes/app-deployment.yaml | kubectl -n $APP_NAMESPACE apply -f -'
+                    sh 'kubectl apply -f kubernetes/app-deployment.yaml -n $APP_NAMESPACE'
                     sh 'kubectl apply -f kubernetes/app-service.yaml -n $APP_NAMESPACE'
                 }
             }
@@ -236,4 +236,48 @@ pipeline {
         }
     }
 }
+```
+
+## Exercise 5
+
+**At first I created a new ECR repository:**
+
+![The new ecr repository.](Exercise-5-The-New-ECR-Repository.jpg)
+
+**I updated the `REPO_NAME` variable to store the ECR url.**
+**I created a new credential named `aws-ecr-repository` in Jenkins to store the ECR access data.**
+**I updated the stage where I push the newly built image to the repository, from now on it uses ECR:**
+
+```groovy
+stage("PushImageToRegistry") {
+    when {
+        branch MAIN_BRANCH_NAME
+    }
+
+    steps {
+        script {
+            echo "----- PUSHING DOCKER IMAGE TO AWS-ECR -----"
+
+            withCredentials([usernamePassword(credentialsId: 'aws-ecr-repository', usernameVariable: 'USER_VALUE', passwordVariable: 'PWD_VALUE')]) {
+                sh 'echo $PWD_VALUE | docker login -u $USER_VALUE --password-stdin $REPO_NAME'
+                sh 'docker push $FULL_IMAGE_NAME'
+            }
+        }
+    }
+}
+```
+
+**In the `DeployToAwsEks` stage I updated the row where I apply the `app-deployment.yaml`.**
+**I used envsubst to substitute the image's placeholder in deployment file to an environment variable which contains the full name of the image.**
+
+```groovy
+sh 'envsubst < kubernetes/app-deployment.yaml | kubectl -n $APP_NAMESPACE apply -f -'
+```
+
+**A fragment of the deployment file:**
+
+```yaml
+containers:
+    - name: twn-e11-app
+      image: ${FULL_IMAGE_NAME}
 ```
