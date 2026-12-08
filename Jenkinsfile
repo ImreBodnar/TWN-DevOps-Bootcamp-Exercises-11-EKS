@@ -16,6 +16,8 @@ pipeline {
 
         AWS_ACCESS_KEY_ID = credentials("aws_access_key")
         AWS_SECRET_ACCESS_KEY = credentials("aws_secret_access_key")
+
+        CLUSTER_REGION = "eu-north-1"
     }
 
     stages {
@@ -56,10 +58,12 @@ pipeline {
                 script {
                     echo "----- PUSHING DOCKER IMAGE TO AWS-ECR -----"
 
-                    withCredentials([usernamePassword(credentialsId: 'aws-ecr-repository', usernameVariable: 'USER_VALUE', passwordVariable: 'PWD_VALUE')]) {
-                        sh 'echo $PWD_VALUE | docker login -u $USER_VALUE --password-stdin $REPO_NAME'
-                        sh 'docker push $FULL_IMAGE_NAME'
-                    }
+                    // withCredentials([usernamePassword(credentialsId: 'aws-ecr-repository', usernameVariable: 'USER_VALUE', passwordVariable: 'PWD_VALUE')]) {
+                    //     sh 'echo $PWD_VALUE | docker login -u $USER_VALUE --password-stdin $REPO_NAME'
+                    //     sh 'docker push $FULL_IMAGE_NAME'
+                    // }
+                    sh 'aws ecr get-login-password --region $CLUSTER_REGION | docker login -u AWS --password-stdin $REPO_NAME'
+                    sh 'docker push $FULL_IMAGE_NAME'
                 }
             }
         }
@@ -67,7 +71,6 @@ pipeline {
         stage("DeployToAwsEks") {
             environment {
                 CLUSTER_NAME = "twn-exercise-11"
-                CLUSTER_REGION = "eu-north-1"
                 APP_NAMESPACE = "twn-e11"
                 KUBECONFIG = "${WORKSPACE}/.kube/config"
             }
