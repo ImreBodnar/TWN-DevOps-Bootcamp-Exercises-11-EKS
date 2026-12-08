@@ -9,9 +9,7 @@ ARCH=amd64
 PLATFORM=$(uname -s)_$ARCH
 
 curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$PLATFORM.tar.gz"
-
 tar -xzf eksctl_$PLATFORM.tar.gz -C /tmp && rm eksctl_$PLATFORM.tar.gz
-
 sudo install -m 0755 /tmp/eksctl /usr/local/bin && rm /tmp/eksctl
 
 eksctl version
@@ -298,3 +296,21 @@ containers:
 ```bash
 kubectl apply -f ./kubernetes/cluster-autoscaler.yaml
 ```
+
+**At this point I realized that this cluster will not scale down to a single node.**
+**The reason is that one node does not have enough capacity to run all the pods.**
+**At the beginning I created the NodeGroup with the nodetype t3.small, but it's not enough.**
+**So I recreated the NodeGroup with a higher nodetype (t3.medium).**
+**For this I used these commands:**
+
+```bash
+# Create the new nodegroup.
+eksctl create nodegroup --cluster twn-exercise-11 --name ng-twn-e11 --node-type t3.medium --nodes 1 --nodes-min 1 --nodes-max 3
+
+# And delete the old one.
+eksctl delete nodegroup --cluster twn-exercise-11 --name twn-e11-nodes
+```
+
+**The cluster's final state:**
+
+![The cluster's final state.](Exercise-6-4-The-Final-Clsuter.jpg)
