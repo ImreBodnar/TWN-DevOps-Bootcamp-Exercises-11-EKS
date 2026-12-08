@@ -281,3 +281,23 @@ containers:
     - name: twn-e11-app
       image: ${FULL_IMAGE_NAME}
 ```
+
+## Exercise 6
+
+**At first I created a new IAM Policy (`TwnAutscalerPolicy`) with the necessary permissions:**
+
+![Thew new iam policy.](Exercise-6-1-The-New-IAM-Policy.jpg)
+
+**Then I created a new Identity Provider:**
+
+![Thew new identity provider.](Exercise-6-2-The-New-Identity-Provider.jpg)
+
+**I created a new role (`TwnEksServiceAccountRole`) which uses the new policy (`TwnAutscalerPolicy`):**
+
+![Thew new role.](Exercise-6-3-The-New-Role.jpg)
+
+**After that I deployed a cluster-autoscaler container into the cluster:**
+
+```bash
+kubectl apply -f ./kubernetes/cluster-autoscaler.yaml
+```
