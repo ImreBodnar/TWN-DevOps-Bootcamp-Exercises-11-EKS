@@ -56,12 +56,8 @@ pipeline {
 
             steps {
                 script {
-                    echo "----- PUSHING DOCKER IMAGE TO AWS-ECR -----"
+                    echo "----- PUSHING DOCKER IMAGE TO AWS/ECR -----"
 
-                    // withCredentials([usernamePassword(credentialsId: 'aws-ecr-repository', usernameVariable: 'USER_VALUE', passwordVariable: 'PWD_VALUE')]) {
-                    //     sh 'echo $PWD_VALUE | docker login -u $USER_VALUE --password-stdin $REPO_NAME'
-                    //     sh 'docker push $FULL_IMAGE_NAME'
-                    // }
                     sh 'aws ecr get-login-password --region $CLUSTER_REGION | docker login -u AWS --password-stdin $REPO_NAME'
                     sh 'docker push $FULL_IMAGE_NAME'
                 }

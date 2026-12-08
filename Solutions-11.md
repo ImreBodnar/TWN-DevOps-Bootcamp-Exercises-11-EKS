@@ -245,7 +245,6 @@ pipeline {
 ![The new ecr repository.](Exercise-5-The-New-ECR-Repository.jpg)
 
 **I updated the `REPO_NAME` variable to store the ECR url.**
-**I created a new credential named `aws-ecr-repository` in Jenkins to store the ECR access data.**
 **I updated the stage where I push the newly built image to the repository, from now on it uses ECR:**
 
 ```groovy
@@ -256,12 +255,10 @@ stage("PushImageToRegistry") {
 
     steps {
         script {
-            echo "----- PUSHING DOCKER IMAGE TO AWS-ECR -----"
+            echo "----- PUSHING DOCKER IMAGE TO AWS/ECR -----"
 
-            withCredentials([usernamePassword(credentialsId: 'aws-ecr-repository', usernameVariable: 'USER_VALUE', passwordVariable: 'PWD_VALUE')]) {
-                sh 'echo $PWD_VALUE | docker login -u $USER_VALUE --password-stdin $REPO_NAME'
-                sh 'docker push $FULL_IMAGE_NAME'
-            }
+            sh 'aws ecr get-login-password --region $CLUSTER_REGION | docker login -u AWS --password-stdin $REPO_NAME'
+            sh 'docker push $FULL_IMAGE_NAME'
         }
     }
 }
